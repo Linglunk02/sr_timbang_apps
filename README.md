@@ -259,6 +259,9 @@ Berkala → Re-kalibrasi setiap 1–3 bulan
 Timbang_apps_v1_0_1_0/
 ├── Timbang_apps_v1_0_1_0.ino    ← File utama Arduino
 └── README.md                     ← Dokumentasi ini
+└── SOP Penggunaan                ← Dokumentasi Cara Penggunanaan
+└── SOP Installasi                ← Dokumentasi Cara Installasi dan Maintenance
+└── SOP MTC Berkala               ← Dokumentasi Maintenance Berkala
 ```
 
 ---
