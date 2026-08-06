@@ -1,6 +1,6 @@
 // ============================================================
 //  Timbangan Bank Sampah — ESP32
-//  v2.0.1.0  (fix BUG-01 s/d BUG-06 dari smoke test)
+//  v1.0.1  (fix BUG-01 s/d BUG-06 dari smoke test)
 //
 //  Daftar perbaikan:
 //  [BUG-01/02] Harga Rp 0 / non-numerik → validasi toInt() > 0
@@ -22,7 +22,7 @@ const char* password = "password123";
 
 // Batas berat maksimum loadcell (Kg) — sesuaikan dengan spek hardware
 // [BUG-05] Nilai ini dipakai untuk validasi di handleSimpanTransaksi()
-const float BERAT_MAKS_KG = 150.0;
+const float BERAT_MAKS_KG = 20.0;
 
 WebServer server(80);
 HX711 scale;
