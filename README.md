@@ -24,7 +24,7 @@ Nasabah datang → Pilih Nama → Pilih Kategori Sampah → Timbang Otomatis →
 | Komponen | Spesifikasi | Pin ESP32 |
 |---|---|---|
 | Mikrokontroller | ESP32 (30-pin atau 38-pin) | — |
-| Sensor Berat | HX711 + Loadcell maks. **150 Kg** | DOUT: GPIO 16 · SCK: GPIO 4 |
+| Sensor Berat | HX711 + Loadcell maks. **20 Kg** | DOUT: GPIO 16 · SCK: GPIO 4 |
 | Display | LCD I2C 16×2 (alamat `0x27`) | SDA: GPIO 21 · SCL: GPIO 22 |
 | Buzzer | Active buzzer 5V | GPIO 12 |
 | LED Indikator | LED + resistor 220Ω | GPIO 14 |
@@ -72,7 +72,7 @@ const int BUZZER_PIN        = 12;
 const int LED_PIN           = 14;
 
 // Batas Kapasitas Loadcell
-const float BERAT_MAKS_KG = 150.0;  // Sesuaikan dengan spek loadcell
+const float BERAT_MAKS_KG = 20.0;  // Sesuaikan dengan spek loadcell
 
 // Faktor Kalibrasi Default (jika cal.txt belum ada)
 float faktor_kalibrasi = 2300.0;
@@ -192,7 +192,7 @@ Faktor_Baru = Faktor_Saat_Ini × (Berat_Referensi ÷ Berat_Terbaca)
 
 ---
 
-## ✅ Perbaikan Bug (v2.0.1.0)
+## ✅ Perbaikan Bug (v1.0.1.0)
 
 | ID | Masalah | Solusi yang Diterapkan |
 |---|---|---|
@@ -208,7 +208,7 @@ Faktor_Baru = Faktor_Saat_Ini × (Berat_Referensi ÷ Berat_Terbaca)
 
 - **1 user aktif** pada satu waktu (WebServer Arduino bersifat single-threaded — by design)
 - **1 device per unit** — setiap ESP32 berdiri sendiri, tidak ada sinkronisasi antar unit
-- **Berat maksimum:** 150 Kg (sesuai `BERAT_MAKS_KG`, ubah sesuai spek loadcell)
+- **Berat maksimum:** 20 Kg (sesuai `BERAT_MAKS_KG`, ubah sesuai spek loadcell)
 - **Timestamp** diambil dari waktu HP/browser pengguna, bukan dari RTC (tidak ada modul RTC)
 - **Karakter koma** (`,`) dalam nama/barang sebaiknya dihindari — dapat merusak format CSV
 - **LittleFS** tersedia sekitar 1.5–3 MB tergantung konfigurasi partisi ESP32
@@ -245,7 +245,7 @@ Berkala → Re-kalibrasi setiap 1–3 bulan
 | Angka tidak stabil / terus bergerak | Timbangan bergetar atau ada getaran | Pastikan permukaan rata dan stabil |
 | Berat terbaca minus (negatif) | Tare dilakukan saat ada beban | Kosongkan timbangan → Tare ulang |
 | Tombol KONFIRMASI tidak muncul | Angka belum stabil | Tunggu hingga angka berubah hijau |
-| Error: Berat melebihi kapasitas | Beban > 150 Kg | Kurangi beban |
+| Error: Berat melebihi kapasitas | Beban > 20 Kg | Kurangi beban |
 | Error: Barang tidak ditemukan | Barang dihapus saat proses timbang | Tambah kembali barang → ulangi transaksi |
 | Halaman tidak bisa dibuka | WiFi belum tersambung | Sambungkan ke SSID timbangan |
 | LCD mati / tidak menyala | Kabel I2C lepas atau alamat I2C salah | Cek SDA/SCL, verifikasi alamat `0x27` |
@@ -256,8 +256,8 @@ Berkala → Re-kalibrasi setiap 1–3 bulan
 ## 📁 Struktur Proyek
 
 ```
-Timbang_apps_v2_0_1_0/
-├── Timbang_apps_v2_0_1_0.ino    ← File utama Arduino
+Timbang_apps_v1_0_1_0/
+├── Timbang_apps_v1_0_1_0.ino    ← File utama Arduino
 └── README.md                     ← Dokumentasi ini
 ```
 
