@@ -1,7 +1,7 @@
 # ⚖️ Timbangan Bank Sampah — ESP32
 **Sistem Timbangan Digital Berbasis Web untuk Bank Sampah**
 
-![Version](https://img.shields.io/badge/versi-v2.0.1.0-green)
+![Version](https://img.shields.io/badge/versi-v1.0.1.0-green)
 ![Platform](https://img.shields.io/badge/platform-ESP32-blue)
 ![Storage](https://img.shields.io/badge/storage-LittleFS-orange)
 ![License](https://img.shields.io/badge/lisensi-MIT-lightgrey)
