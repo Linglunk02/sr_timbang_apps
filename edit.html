@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelola Data Master</title>
+<style>
+  :root {
+    --bg:        #FAFAF9;
+    --surface:   #FFFFFF;
+    --border:    #E7E5E4;
+    --border-hover: #D6D3D1;
+    --text:      #292524;
+    --text-soft: #78716C;
+    --text-faint:#A8A29E;
+    --accent:    #0F766E;
+    --accent-soft: #F0FDFA;
+    --accent-dim:  #CCFBF1;
+    --success:   #16A34A;
+    --success-soft: #F0FDF4;
+    --error:     #DC2626;
+    --error-soft:   #FEF2F2;
+    --warning:   #D97706;
+    --warning-soft: #FFFBEB;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(41,37,36,0.04), 0 1px 8px rgba(41,37,36,0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 16px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-faint); margin: 0 0 4px;
+  }
+  h1 { font-size: 22px; font-weight: 650; margin: 0 0 20px; letter-spacing: -0.01em; }
+  h2 { font-size: 15px; font-weight: 650; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: var(--text-soft); margin: 0 0 16px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .top-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 600; color: var(--accent);
+    text-decoration: none; margin-bottom: 18px;
+  }
+
+  #alert_area { margin-bottom: 4px; }
+  .alert {
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 550; margin-bottom: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+  .alert-err { background: var(--error-soft); color: var(--error); }
+  .alert-ok  { background: var(--success-soft); color: var(--success); }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(-3px);} to{opacity:1; transform:translateY(0);} }
+
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 14px; font-family: inherit;
+    background: var(--surface); color: var(--text);
+    transition: border-color 0.15s ease;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+
+  button {
+    border: none; border-radius: var(--radius-sm); font-weight: 600;
+    font-family: inherit; cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.05s ease;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-block { width: 100%; padding: 13px 16px; font-size: 15px; margin-top: 6px; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-info { background: var(--accent-soft); color: var(--accent); }
+
+  /* ── Inline-editable list item ────────────────────────────────── */
+  .item-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+
+  .item-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--bg);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .item-row:hover { border-color: var(--border-hover); }
+  .item-row.editing {
+    background: var(--accent-soft); border-color: var(--accent);
+    flex-wrap: wrap;
+  }
+
+  .item-main {
+    flex: 1; min-width: 0; cursor: pointer;
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .item-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .item-sub  { font-size: 12px; color: var(--text-soft); }
+
+  .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: transparent; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+  }
+  .icon-btn:hover { background: var(--border); }
+  .icon-btn.danger:hover { background: var(--error-soft); }
+
+  .edit-fields {
+    display: flex; gap: 6px; width: 100%; margin-top: 8px;
+  }
+  .edit-fields input { flex: 1; padding: 9px 10px; font-size: 13px; }
+  .edit-fields button { flex-shrink: 0; padding: 9px 14px; font-size: 13px; }
+
+  .empty-state {
+    text-align: center; padding: 24px 12px; color: var(--text-faint); font-size: 13px;
+  }
+
+  .divider-label {
+    font-size: 12px; font-weight: 650; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--text-faint);
+    margin: 18px 0 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .divider-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .add-row { display: flex; gap: 8px; }
+  .add-row input { flex: 1; }
+  .add-row button { flex-shrink: 0; padding: 11px 16px; font-size: 14px; white-space: nowrap; }
+
+  .skeleton-row {
+    height: 46px; border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--border) 25%, #F0EFED 50%, var(--border) 75%);
+    background-size: 200% 100%; animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+  .cal-current {
+    display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px;
+    padding: 12px 14px; background: var(--bg); border-radius: var(--radius-sm);
+  }
+  .cal-current .val { font-size: 20px; font-weight: 650; font-family: ui-monospace, monospace; }
+  .cal-current .lbl { font-size: 12px; color: var(--text-faint); }
+
+  .danger-zone {
+    border-color: var(--error-soft);
+  }
+  .btn-danger-block {
+    background: var(--error-soft); color: var(--error);
+  }
+</style>
+</head>
+<body>
+
+<p class="eyebrow">Bank Sampah &middot; Pengaturan</p>
+<h1>Kelola Data Master</h1>
+<a href="/" class="top-link">← Kembali ke Timbangan</a>
+
+<div id="alert_area"></div>
+
+<!-- KALIBRASI -->
+<div class="card">
+  <h2>Kalibrasi Timbangan</h2>
+  <p class="sub">Faktor kalibrasi aktif saat ini</p>
+  <div class="cal-current">
+    <span class="val" id="cal_display">—</span>
+    <span class="lbl">faktor kalibrasi</span>
+  </div>
+  <form id="form_cal" onsubmit="return simpanKalibrasi(event)">
+    <input type="number" step="0.01" id="cal_value" placeholder="Masukkan angka kalibrasi baru...">
+    <button type="submit" class="btn-block btn-primary">Simpan Kalibrasi</button>
+  </form>
+</div>
+
+<!-- NAMA NASABAH -->
+<div class="card">
+  <h2>Nama Nasabah</h2>
+  <p class="sub">Klik untuk mengubah, atau tekan ikon hapus</p>
+  <div id="list_nama" class="item-list">
+    <div class="skeleton-row"></div>
+  </div>
+
+  <div class="divider-label">Tambah Baru</div>
+  <div class="add-row">
+    <input type="text" id="input_nama_baru" placeholder="Nama nasabah...">
+    <button class="btn-primary" onclick="tambahNama()">+ Tambah</button>
+  </div>
+</div>
+
+<!-- BARANG & HARGA -->
+<div class="card">
+  <h2>Jenis Sampah &amp; Harga</h2>
+  <p class="sub">Klik untuk mengubah nama/harga, atau tekan ikon hapus</p>
+  <div id="list_barang" class="item-list">
+    <div class="skeleton-row"></div>
+  </div>
+
+  <div class="divider-label">Tambah Baru</div>
+  <div class="add-row" style="margin-bottom:8px;">
+    <input type="text" id="input_barang_baru" placeholder="Nama jenis sampah...">
+  </div>
+  <div class="add-row">
+    <input type="number" id="input_harga_baru" placeholder="Harga per Kg..." min="1">
+    <button class="btn-primary" onclick="tambahBarang()">+ Tambah</button>
+  </div>
+</div>
+
+<!-- REKAP & RESET -->
+<div class="card danger-zone">
+  <h2>Riwayat Transaksi</h2>
+  <p class="sub">Unduh dulu sebelum menghapus — data tidak bisa dikembalikan</p>
+  <button onclick="location.href='/download_csv'" class="btn-block btn-info">⬇ Unduh CSV</button>
+  <button onclick="hapusHistory()" class="btn-block btn-danger-block">🗑 Kosongkan Riwayat</button>
+</div>
+
+<!-- LIHAT / EDIT / HAPUS RIWAYAT PER PERIODE -->
+<div class="card">
+  <h2>Lihat &amp; Kelola Riwayat</h2>
+  <div class="add-row" style="margin-bottom:8px;">
+    <input type="date" id="filter_dari" onchange="renderHistoryList()">
+    <input type="date" id="filter_sampai" onchange="renderHistoryList()">
+  </div>
+  <div class="add-row" style="margin-bottom:8px;">
+    <select id="filter_nama" onchange="renderHistoryList()">
+      <option value="">Semua Nama</option>
+    </select>
+    <select id="filter_barang" onchange="renderHistoryList()">
+      <option value="">Semua Jenis</option>
+    </select>
+  </div>
+  <button class="btn-block" onclick="resetFilterHistory()" style="margin-bottom:10px;">Tampilkan Semua</button>
+  <div id="list_history"><div class="empty-state">Memuat riwayat...</div></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════
+// [EDITABLE] Semua CRUD di halaman ini sekarang lewat endpoint JSON kecil
+// (/api/nama, /api/barang, /api/cal) alih-alih form POST + full redirect.
+// Ini yang membuat edit terasa instan: klik → ubah → simpan, list
+// diperbarui di tempat tanpa reload halaman.
+// Endpoint lama (/proses_crud, /set_cal) TETAP ada di firmware untuk
+// kompatibilitas, tapi halaman ini pakai jalur API baru yang lebih ringan.
+// ════════════════════════════════════════════════════════════════════════
+
+function showAlert(msg, ok=false) {
+  document.getElementById('alert_area').innerHTML =
+    `<div class="alert ${ok ? 'alert-ok' : 'alert-err'}">${msg}</div>`;
+  if (ok) setTimeout(()=>{ document.getElementById('alert_area').innerHTML=''; }, 3000);
+}
+
+// ── KALIBRASI ────────────────────────────────────────────────────────────
+function muatKalibrasi() {
+  fetch('/get_cal').then(r=>r.json()).then(d=>{
+    document.getElementById('cal_display').innerText = d.faktor_kalibrasi;
+  });
+}
+
+function simpanKalibrasi(e) {
+  e.preventDefault();
+  const val = document.getElementById('cal_value').value;
+  if (!val) return false;
+  const body = new URLSearchParams({ cal_value: val });
+  fetch('/set_cal', { method:'POST', body,
+    headers: {'Content-Type':'application/x-www-form-urlencoded'} })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) {
+        showAlert('Kalibrasi berhasil disimpan: ' + d.faktor_kalibrasi, true);
+        document.getElementById('cal_value').value = '';
+        muatKalibrasi();
+      } else {
+        showAlert(d.error || 'Gagal menyimpan kalibrasi.');
+      }
+    });
+  return false;
+}
+
+// ── NAMA NASABAH ─────────────────────────────────────────────────────────
+let editingNama = null;
+
+function muatNama() {
+  fetch('/api/nama').then(r=>r.json()).then(d=>{
+    const list = document.getElementById('list_nama');
+    if (d.data.length === 0) {
+      list.innerHTML = `<div class="empty-state">Belum ada nasabah terdaftar</div>`;
+      return;
+    }
+    list.innerHTML = d.data.map(nama => renderNamaRow(nama)).join('');
+  });
+}
+
+function renderNamaRow(nama) {
+  const isEditing = editingNama === nama;
+  return `
+    <div class="item-row ${isEditing?'editing':''}" data-nama="${escapeAttr(nama)}">
+      <div class="item-main" onclick="toggleEditNama('${escapeAttr(nama)}')">
+        <span class="item-name">${nama}</span>
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="toggleEditNama('${escapeAttr(nama)}')">✏️</button>
+        <button class="icon-btn danger" onclick="hapusNama('${escapeAttr(nama)}')">🗑</button>
+      </div>
+      ${isEditing ? `
+      <div class="edit-fields">
+        <input type="text" id="edit_nama_input" value="${nama}" placeholder="Nama baru...">
+        <button class="btn-primary" onclick="simpanEditNama('${escapeAttr(nama)}')">Simpan</button>
+      </div>` : ''}
+    </div>`;
+}
+
+function toggleEditNama(nama) {
+  editingNama = (editingNama === nama) ? null : nama;
+  muatNama();
+  if (editingNama) setTimeout(()=>document.getElementById('edit_nama_input')?.focus(), 50);
+}
+
+function simpanEditNama(namaLama) {
+  const baru = document.getElementById('edit_nama_input').value.trim();
+  if (!baru) return;
+  fetch('/api/nama', { method:'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ lama: namaLama, baru }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) { showAlert(`Nama diubah ke "${baru}"`, true); editingNama = null; muatNama(); }
+      else showAlert(d.error || 'Gagal mengubah nama.');
+    });
+}
+
+function hapusNama(nama) {
+  if (!confirm(`Hapus "${nama}"?`)) return;
+  fetch('/api/nama', { method:'DELETE',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ nama }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) { showAlert('Nama dihapus.', true); muatNama(); }
+      else showAlert(d.error || 'Gagal menghapus.');
+    });
+}
+
+function tambahNama() {
+  const input = document.getElementById('input_nama_baru');
+  const nama = input.value.trim();
+  if (!nama) return;
+  fetch('/api/nama', { method:'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ nama }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) { showAlert(`"${nama}" berhasil ditambahkan.`, true); input.value=''; muatNama(); }
+      else showAlert(d.error || 'Gagal menambahkan.');
+    });
+}
+
+// ── BARANG & HARGA ───────────────────────────────────────────────────────
+let editingBarang = null;
+
+function muatBarang() {
+  fetch('/api/barang').then(r=>r.json()).then(d=>{
+    const list = document.getElementById('list_barang');
+    if (d.data.length === 0) {
+      list.innerHTML = `<div class="empty-state">Belum ada jenis sampah terdaftar</div>`;
+      return;
+    }
+    list.innerHTML = d.data.map(item => renderBarangRow(item)).join('');
+  });
+}
+
+function renderBarangRow(item) {
+  const isEditing = editingBarang === item.nama;
+  return `
+    <div class="item-row ${isEditing?'editing':''}">
+      <div class="item-main" onclick="toggleEditBarang('${escapeAttr(item.nama)}')">
+        <span class="item-name">${item.nama}</span>
+        <span class="item-sub">Rp ${Number(item.harga).toLocaleString('id-ID')} / Kg</span>
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="toggleEditBarang('${escapeAttr(item.nama)}')">✏️</button>
+        <button class="icon-btn danger" onclick="hapusBarang('${escapeAttr(item.nama)}')">🗑</button>
+      </div>
+      ${isEditing ? `
+      <div class="edit-fields">
+        <input type="text" id="edit_barang_nama" value="${item.nama}" placeholder="Nama...">
+        <input type="number" id="edit_barang_harga" value="${item.harga}" placeholder="Harga..." min="1" style="max-width:110px">
+        <button class="btn-primary" onclick="simpanEditBarang('${escapeAttr(item.nama)}')">Simpan</button>
+      </div>` : ''}
+    </div>`;
+}
+
+function toggleEditBarang(nama) {
+  editingBarang = (editingBarang === nama) ? null : nama;
+  muatBarang();
+}
+
+function simpanEditBarang(namaLama) {
+  const namaBaru  = document.getElementById('edit_barang_nama').value.trim();
+  const hargaBaru = document.getElementById('edit_barang_harga').value;
+  if (!namaBaru) return;
+  if (!hargaBaru || parseInt(hargaBaru) <= 0) { showAlert('Harga harus lebih dari Rp 0.'); return; }
+
+  fetch('/api/barang', { method:'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ lama: namaLama, nama: namaBaru, harga: parseInt(hargaBaru) }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) { showAlert(`"${namaBaru}" berhasil diperbarui.`, true); editingBarang = null; muatBarang(); }
+      else showAlert(d.error || 'Gagal memperbarui.');
+    });
+}
+
+function hapusBarang(nama) {
+  if (!confirm(`Hapus "${nama}"?`)) return;
+  fetch('/api/barang', { method:'DELETE',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ nama }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) { showAlert('Barang dihapus.', true); muatBarang(); }
+      else showAlert(d.error || 'Gagal menghapus.');
+    });
+}
+
+function tambahBarang() {
+  const namaInput  = document.getElementById('input_barang_baru');
+  const hargaInput = document.getElementById('input_harga_baru');
+  const nama  = namaInput.value.trim();
+  const harga = parseInt(hargaInput.value);
+  if (!nama) { showAlert('Nama barang tidak boleh kosong.'); return; }
+  if (!harga || harga <= 0) { showAlert('Harga harus berupa angka lebih dari Rp 0.'); return; }
+
+  fetch('/api/barang', { method:'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ nama, harga }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) {
+        showAlert(`"${nama}" berhasil ditambahkan.`, true);
+        namaInput.value=''; hargaInput.value=''; muatBarang();
+      } else {
+        showAlert(d.error || 'Gagal menambahkan.');
+      }
+    });
+}
+
+// ── HISTORY ──────────────────────────────────────────────────────────────
+let editingHistory = null;
+let historyCache   = [];
+
+function muatHistory() {
+  fetch('/api/history').then(r=>r.json()).then(d=>{
+    historyCache = d.data;
+    isiOpsiFilter();
+    renderHistoryList();
+  });
+}
+
+function isiOpsiFilter() {
+  const namaUnik   = [...new Set(historyCache.map(i => i.nama))].sort();
+  const barangUnik = [...new Set(historyCache.map(i => i.barang))].sort();
+
+  const selNama   = document.getElementById('filter_nama');
+  const selBarang = document.getElementById('filter_barang');
+  const namaTerpilih   = selNama.value;
+  const barangTerpilih = selBarang.value;
+
+  selNama.innerHTML   = '<option value="">Semua Nama</option>'   + namaUnik.map(n => `<option value="${escapeAttr(n)}">${n}</option>`).join('');
+  selBarang.innerHTML = '<option value="">Semua Jenis</option>' + barangUnik.map(b => `<option value="${escapeAttr(b)}">${b}</option>`).join('');
+
+  selNama.value   = namaTerpilih;
+  selBarang.value = barangTerpilih;
+}
+
+function resetFilterHistory() {
+  document.getElementById('filter_dari').value   = '';
+  document.getElementById('filter_sampai').value = '';
+  document.getElementById('filter_nama').value   = '';
+  document.getElementById('filter_barang').value = '';
+  renderHistoryList();
+}
+
+function renderHistoryList() {
+  const dari    = document.getElementById('filter_dari').value;     // YYYY-MM-DD
+  const sampai  = document.getElementById('filter_sampai').value;   // YYYY-MM-DD
+  const namaF   = document.getElementById('filter_nama').value;
+  const barangF = document.getElementById('filter_barang').value;
+  const list = document.getElementById('list_history');
+
+  let data = historyCache.filter(item => {
+    const tgl = item.waktu.substring(0, 10); // ambil YYYY-MM-DD dari "YYYY-MM-DD HH:MM:SS"
+    if (dari && tgl < dari) return false;
+    if (sampai && tgl > sampai) return false;
+    if (namaF && item.nama !== namaF) return false;
+    if (barangF && item.barang !== barangF) return false;
+    return true;
+  });
+
+  if (data.length === 0) {
+    list.innerHTML = `<div class="empty-state">Tidak ada riwayat pada periode ini</div>`;
+    return;
+  }
+
+  let totalPeriode = data.reduce((s, item) => s + Number(item.total), 0);
+  let ringkasan = `<div class="item-sub" style="margin-bottom:8px;">
+    ${data.length} transaksi · Total Rp ${totalPeriode.toLocaleString('id-ID')}</div>`;
+
+  list.innerHTML = ringkasan + data.map(item => renderHistoryRow(item)).join('');
+}
+
+function renderHistoryRow(item) {
+  const isEditing = editingHistory === item.id;
+  return `
+    <div class="item-row ${isEditing?'editing':''}">
+      <div class="item-main" onclick="toggleEditHistory(${item.id})">
+        <span class="item-name">${item.nama} · ${item.barang}</span>
+        <span class="item-sub">${item.waktu} · ${Number(item.berat).toLocaleString('id-ID')} Kg · Rp ${Number(item.total).toLocaleString('id-ID')}</span>
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="toggleEditHistory(${item.id})">✏️</button>
+        <button class="icon-btn danger" onclick="hapusHistoryRow(${item.id})">🗑</button>
+      </div>
+      ${isEditing ? `
+      <div class="edit-fields">
+        <input type="text" id="edit_hist_waktu_${item.id}" value="${item.waktu}" placeholder="YYYY-MM-DD HH:MM:SS">
+        <input type="text" id="edit_hist_nama_${item.id}" value="${escapeAttr(item.nama)}" placeholder="Nama...">
+        <input type="text" id="edit_hist_barang_${item.id}" value="${escapeAttr(item.barang)}" placeholder="Barang...">
+        <input type="number" id="edit_hist_harga_${item.id}" value="${item.harga}" placeholder="Harga/Kg..." min="1" style="max-width:110px">
+        <input type="number" step="0.01" id="edit_hist_berat_${item.id}" value="${item.berat}" placeholder="Berat (Kg)..." min="0.01" style="max-width:110px">
+        <button class="btn-primary" onclick="simpanEditHistory(${item.id})">Simpan</button>
+      </div>` : ''}
+    </div>`;
+}
+
+function toggleEditHistory(id) {
+  editingHistory = (editingHistory === id) ? null : id;
+  renderHistoryList();
+}
+
+function simpanEditHistory(id) {
+  const waktu  = document.getElementById(`edit_hist_waktu_${id}`).value.trim();
+  const nama   = document.getElementById(`edit_hist_nama_${id}`).value.trim();
+  const barang = document.getElementById(`edit_hist_barang_${id}`).value.trim();
+  const harga  = parseInt(document.getElementById(`edit_hist_harga_${id}`).value);
+  const berat  = parseFloat(document.getElementById(`edit_hist_berat_${id}`).value);
+
+  if (!waktu || !nama || !barang) { showAlert('Semua field wajib diisi.'); return; }
+  if (!harga || harga <= 0) { showAlert('Harga harus lebih dari Rp 0.'); return; }
+  if (!berat || berat <= 0) { showAlert('Berat harus lebih dari 0.'); return; }
+
+  fetch('/api/history', { method:'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, waktu, nama, barang, harga, berat }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) { showAlert('Transaksi berhasil diperbarui.', true); editingHistory = null; muatHistory(); }
+      else showAlert(d.error || 'Gagal memperbarui.');
+    });
+}
+
+function hapusHistoryRow(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  fetch('/api/history', { method:'DELETE',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id }) })
+    .then(r=>r.json())
+    .then(d=>{
+      if (d.ok) { showAlert('Transaksi dihapus.', true); muatHistory(); }
+      else showAlert(d.error || 'Gagal menghapus.');
+    });
+}
+
+function hapusHistory() {
+  if (!confirm('Hapus semua log riwayat transaksi? Pastikan sudah diunduh.')) return;
+  fetch('/clear_history').then(()=> { showAlert('Riwayat berhasil dikosongkan.', true); muatHistory(); });
+}
+
+// ── Utils ────────────────────────────────────────────────────────────────
+function escapeAttr(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function tampilkanAlertDariURL() {
+  const params = new URLSearchParams(window.location.search);
+  const msg = params.get('msg');
+  if (msg) {
+    const isOk = msg.startsWith('OK:');
+    showAlert(isOk ? msg.substring(3) : msg, isOk);
+  }
+}
+
+tampilkanAlertDariURL();
+muatKalibrasi();
+muatNama();
+muatBarang();
+muatHistory();
+</script>
+</body>
+</html>

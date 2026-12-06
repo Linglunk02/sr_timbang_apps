@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timbangan Bank Sampah</title>
+<style>
+  :root {
+    --bg:        #FAFAF9;
+    --surface:   #FFFFFF;
+    --border:    #E7E5E4;
+    --border-hover: #D6D3D1;
+    --text:      #292524;
+    --text-soft: #78716C;
+    --text-faint:#A8A29E;
+    --accent:    #0F766E;
+    --accent-soft: #F0FDFA;
+    --accent-dim:  #CCFBF1;
+    --success:   #16A34A;
+    --success-soft: #F0FDF4;
+    --error:     #DC2626;
+    --error-soft:   #FEF2F2;
+    --warning:   #D97706;
+    --warning-soft: #FFFBEB;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(41,37,36,0.04), 0 1px 8px rgba(41,37,36,0.04);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 20px 16px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 4px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 650;
+    margin: 0 0 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card h2 {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0 0 16px;
+    color: var(--text);
+  }
+
+  .hidden { display: none !important; }
+
+  /* ── Inputs & Buttons ─────────────────────────────────────────── */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s ease;
+    margin-bottom: 10px;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  select[size] { padding: 4px; }
+  select[size] option {
+    padding: 10px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  select[size] option:checked {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  button {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.05s ease;
+    margin-bottom: 8px;
+  }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary   { background: var(--accent); color: white; }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--border-hover); }
+  .btn-warn      { background: var(--warning-soft); color: var(--warning); }
+  .btn-danger    { background: var(--error-soft); color: var(--error); }
+  .btn-info      { background: var(--accent-soft); color: var(--accent); }
+  .btn-loading   { background: var(--border); color: var(--text-faint); cursor: not-allowed; }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row button { margin-bottom: 0; }
+
+  /* ── Alert ────────────────────────────────────────────────────── */
+  .alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 550;
+    margin-bottom: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+  .alert-err { background: var(--error-soft); color: var(--error); }
+  .alert-ok  { background: var(--success-soft); color: var(--success); }
+
+  /* ── Search box ───────────────────────────────────────────────── */
+  .search-wrap { position: relative; margin-bottom: 8px; }
+  .search-wrap input {
+    padding-left: 36px;
+    margin-bottom: 0;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-faint);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  /* ── Step indicator ───────────────────────────────────────────── */
+  .steps {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .step-dot {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.25s ease;
+  }
+  .step-dot.active { background: var(--accent); }
+  .step-dot.done    { background: var(--accent-dim); }
+
+  /* ── Weight display (signature element) ──────────────────────── */
+  .weight-stage {
+    text-align: center;
+    padding: 28px 16px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    transition: all 0.3s ease;
+    margin-bottom: 16px;
+  }
+  .weight-stage.locked {
+    background: var(--success-soft);
+    border-color: var(--success);
+  }
+  .weight-value {
+    font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 42px;
+    font-weight: 650;
+    color: var(--text-soft);
+    letter-spacing: -0.02em;
+    transition: color 0.3s ease, transform 0.2s ease;
+  }
+  .weight-stage.locked .weight-value {
+    color: var(--success);
+    transform: scale(1.03);
+  }
+  .weight-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-faint);
+    margin-top: 8px;
+    letter-spacing: 0.01em;
+  }
+  .weight-stage.locked .weight-status { color: var(--success); }
+
+  .total-display {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 650;
+    color: var(--text-soft);
+    margin-bottom: 16px;
+    transition: color 0.3s ease;
+  }
+  .total-display.locked { color: var(--accent); }
+
+  /* ── Nav link ─────────────────────────────────────────────────── */
+  .top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    margin-bottom: 18px;
+  }
+
+  /* ── Skeleton loading ─────────────────────────────────────────── */
+  .skeleton {
+    background: linear-gradient(90deg, var(--border) 25%, #F0EFED 50%, var(--border) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+    border-radius: 6px;
+    height: 14px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+</style>
+</head>
+<body>
+
+<p class="eyebrow">Bank Sampah &middot; Timbangan Digital</p>
+<h1>Setor &amp; Timbang</h1>
+
+<a href="/edit.html" class="top-link">⚙ Kelola Data Master</a>
+
+<div id="alert_area"></div>
+
+<div class="steps">
+  <div class="step-dot active" id="dot1"></div>
+  <div class="step-dot" id="dot2"></div>
+  <div class="step-dot" id="dot3"></div>
+</div>
+
+<!-- STEP 1 -->
+<div id="step_1" class="card">
+  <h2>1. Pilih Nasabah</h2>
+  <button type="button" onclick="jalankanTare()" class="btn-warn">↺ Reset Nol (Tare)</button>
+
+  <label style="margin-top:14px">Cari nama</label>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="cari_nama" onkeyup="saringOpsi('cari_nama','pilih_nama')" placeholder="Ketik nama nasabah...">
+  </div>
+  <select id="pilih_nama" size="5"><option value="">-- Memuat... --</option></select>
+  <button type="button" class="btn-primary" onclick="goStep2()">Lanjut →</button>
+</div>
+
+<!-- STEP 2 -->
+<div id="step_2" class="card hidden">
+  <h2>2. Pilih Jenis Sampah</h2>
+  <label>Cari kategori</label>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="cari_barang" onkeyup="saringOpsi('cari_barang','pilih_barang')" placeholder="Ketik jenis sampah...">
+  </div>
+  <select id="pilih_barang" size="5"><option value="" data-harga="0">-- Memuat... --</option></select>
+  <div class="btn-row">
+    <button type="button" class="btn-secondary" onclick="backToStep1()">← Kembali</button>
+    <button type="button" class="btn-primary" onclick="goStep3()">Mulai Timbang →</button>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div id="step_3" class="card hidden">
+  <h2>3. Timbang</h2>
+  <div class="weight-stage" id="weight_stage">
+    <div class="weight-value" id="live_weight_step3">0.00 <span style="font-size:20px">Kg</span></div>
+    <div class="weight-status" id="status_text">Menunggu beban stabil...</div>
+  </div>
+  <div class="total-display" id="live_total">Estimasi: Rp 0</div>
+
+  <form id="form_timbang" action="/simpan_transaksi" method="POST">
+    <input type="hidden" name="nama" id="fix_nama">
+    <input type="hidden" name="barang" id="fix_barang">
+    <input type="hidden" name="berat" id="fix_berat">
+    <input type="hidden" name="waktu" id="fix_waktu">
+    <button type="button" id="btn_oke_kirim" class="btn-primary hidden" onclick="kirimDataFinal()">✓ Konfirmasi & Simpan</button>
+  </form>
+  <button type="button" class="btn-secondary" onclick="backToStep2()">← Kembali</button>
+</div>
+
+<div class="card">
+  <h2>Rekapan Harian</h2>
+  <button onclick="location.href='/download_csv'" class="btn-info">⬇ Unduh CSV (Excel)</button>
+</div>
+
+<script>
+let intervalLive;
+let beratTerkunci = 0.0;
+let statusStabilAlat = false;
+
+// [PERF] Polling diturunkan ke 150ms — menyamai sample rate loadcell di
+// firmware (juga 150ms), jadi tidak ada gunanya polling lebih cepat dari ini.
+// Sebelumnya 400ms, sekarang update terasa jauh lebih real-time.
+const POLL_INTERVAL_MS = 150;
+
+function muatOpsi() {
+  fetch('/get_options').then(r => r.json()).then(d => {
+    let selNama = document.getElementById('pilih_nama');
+    selNama.innerHTML = "<option value=''>-- Pilih nama --</option>";
+    d.nama.forEach(n => selNama.innerHTML += `<option value="${n}">${n}</option>`);
+
+    let selBarang = document.getElementById('pilih_barang');
+    selBarang.innerHTML = "<option value='' data-harga='0'>-- Pilih jenis --</option>";
+    d.barang.forEach(b => selBarang.innerHTML += `<option value="${b.nama}" data-harga="${b.harga}">${b.nama} · Rp ${Number(b.harga).toLocaleString('id-ID')}/Kg</option>`);
+  }).catch(() => {
+    document.getElementById('alert_area').innerHTML = `<div class="alert alert-err">Gagal memuat data. Cek koneksi ke alat.</div>`;
+  });
+}
+
+function tampilkanAlertDariURL() {
+  const params = new URLSearchParams(window.location.search);
+  const msg = params.get('msg');
+  if (msg) document.getElementById('alert_area').innerHTML = `<div class="alert alert-err">${msg}</div>`;
+}
+
+function updateDots(step) {
+  for (let i=1;i<=3;i++) {
+    const dot = document.getElementById('dot'+i);
+    dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+  }
+}
+
+function mulaiBacaLive(){
+  intervalLive = setInterval(function(){
+    fetch('/get_berat_live').then(r=>r.json()).then(d=>{
+      statusStabilAlat = d.stabil;
+      beratTerkunci    = d.berat;
+      const stage = document.getElementById('weight_stage');
+      const totalEl = document.getElementById('live_total');
+      let sel = document.getElementById('pilih_barang');
+      let hrg = sel.options[sel.selectedIndex].getAttribute('data-harga') || 0;
+      let tot = Math.round(parseFloat(d.berat) * parseFloat(hrg));
+
+      if(!statusStabilAlat){
+        stage.classList.remove('locked');
+        totalEl.classList.remove('locked');
+        document.getElementById('live_weight_step3').innerHTML = d.berat + ' <span style="font-size:20px">Kg</span>';
+        document.getElementById('status_text').innerText = 'Menunggu beban stabil...';
+        document.getElementById('btn_oke_kirim').classList.add('hidden');
+        totalEl.innerText = 'Estimasi: Rp ' + tot.toLocaleString('id-ID');
+      } else {
+        stage.classList.add('locked');
+        totalEl.classList.add('locked');
+        document.getElementById('live_weight_step3').innerHTML = d.berat + ' <span style="font-size:20px">Kg</span>';
+        document.getElementById('status_text').innerText = '✓ Terkunci — siap konfirmasi';
+        totalEl.innerText = 'Total: Rp ' + tot.toLocaleString('id-ID');
+        document.getElementById('btn_oke_kirim').classList.remove('hidden');
+      }
+    });
+  }, POLL_INTERVAL_MS);
+}
+
+function saringOpsi(idInput, idSelect) {
+  let input  = document.getElementById(idInput).value.toLowerCase();
+  let select = document.getElementById(idSelect);
+  for (let i = 0; i < select.options.length; i++) {
+    let txt = select.options[i].text.toLowerCase();
+    select.options[i].style.display = (txt.includes(input) || select.options[i].value === '') ? '' : 'none';
+  }
+}
+
+function jalankanTare(){
+  const btn = event.target;
+  const asli = btn.innerText;
+  btn.innerText = 'Mereset...'; btn.disabled = true;
+  fetch('/tare').then(()=>{
+    btn.innerText = '✓ Berhasil'; 
+    setTimeout(()=>{ btn.innerText = asli; btn.disabled = false; }, 1200);
+  });
+}
+
+function goStep2(){
+  let n = document.getElementById('pilih_nama').value;
+  if(!n){ alert('Pilih nama nasabah dulu.'); return; }
+  document.getElementById('step_1').classList.add('hidden');
+  document.getElementById('step_2').classList.remove('hidden');
+  updateDots(2);
+}
+
+function backToStep1(){
+  document.getElementById('step_2').classList.add('hidden');
+  document.getElementById('step_1').classList.remove('hidden');
+  updateDots(1);
+}
+
+function goStep3(){
+  let b = document.getElementById('pilih_barang').value;
+  if(!b){ alert('Pilih jenis sampah dulu.'); return; }
+  fetch('/reset_stabil').then(()=>{
+    document.getElementById('step_2').classList.add('hidden');
+    document.getElementById('step_3').classList.remove('hidden');
+    updateDots(3);
+    mulaiBacaLive();
+  });
+}
+
+function backToStep2(){
+  clearInterval(intervalLive);
+  document.getElementById('step_3').classList.add('hidden');
+  document.getElementById('step_2').classList.remove('hidden');
+  updateDots(2);
+}
+
+function kirimDataFinal(){
+  let btn = document.getElementById('btn_oke_kirim');
+  btn.innerText = 'Menyimpan...';
+  btn.className = 'btn-loading'; btn.disabled = true;
+  document.getElementById('fix_nama').value   = document.getElementById('pilih_nama').value;
+  document.getElementById('fix_barang').value = document.getElementById('pilih_barang').value;
+  document.getElementById('fix_berat').value  = beratTerkunci;
+  let skrg = new Date();
+  let formatWaktu = skrg.getFullYear() + '-'
+    + String(skrg.getMonth()+1).padStart(2,'0') + '-'
+    + String(skrg.getDate()).padStart(2,'0') + ' '
+    + String(skrg.getHours()).padStart(2,'0') + ':'
+    + String(skrg.getMinutes()).padStart(2,'0') + ':'
+    + String(skrg.getSeconds()).padStart(2,'0');
+  document.getElementById('fix_waktu').value = formatWaktu;
+  document.getElementById('form_timbang').submit();
+}
+
+tampilkanAlertDariURL();
+muatOpsi();
+</script>
+</body>
+</html>
